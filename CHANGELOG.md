@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-11-30
+
+### Fixed
+
+- Typer 0.29 support: docs generation no longer fails with `AttributeError: 'TyperOption' object has no attribute 'type'`. Choice and Enum options read their choices from Typer's type descriptor when the Click `.type` is gone, and Enum defaults render as their value (`full`, not `DetailLevel.full`) ([#42](https://github.com/syn54x/mkdocs-typer2/pull/42), [#41](https://github.com/syn54x/mkdocs-typer2/issues/41)).
+
 ## [0.4.1] - 2026-06-17
 
 ### Fixed
