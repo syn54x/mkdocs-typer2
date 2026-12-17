@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Pretty mode: a `|` in a help text no longer splits its table cell, and a multi-line help text no longer ends the table row. Pipes outside code spans are escaped and line breaks become spaces, with `<br><br>` between paragraphs ([#44](https://github.com/syn54x/mkdocs-typer2/pull/44)).
+
 ## [0.4.2] - 2026-11-30
 
 ### Fixed
