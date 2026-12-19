@@ -162,6 +162,23 @@ def test_table_cells_escape_pipes_and_newlines():
     assert "| `sub` | Pipe \\| in help |" in markdown
 
 
+def test_table_cells_keep_escaped_pipes_and_crlf_paragraphs():
+    cmd = CommandNode(
+        name="mycli",
+        description="A test CLI",
+        options=[
+            Option(name="--fmt", description="Output format: json\\|yaml"),
+            Option(name="--out", description="First.\r\n\r\nSecond\r\nline."),
+        ],
+    )
+
+    markdown = tree_to_markdown(cmd)
+
+    # An already escaped pipe must not be escaped again, that would end the cell
+    assert "| `--fmt` | Output format: json\\|yaml | No | - |" in markdown
+    assert "| `--out` | First.<br><br>Second line. | No | - |" in markdown
+
+
 def test_option_with_default():
     markdown = """
 # mycli

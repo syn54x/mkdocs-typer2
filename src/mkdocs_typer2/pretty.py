@@ -392,7 +392,7 @@ def parse_markdown_to_tree(content: str) -> CommandNode:
     return root
 
 
-_CODE_SPAN_RE = re.compile(r"(`+)(?:.+?)\1", re.DOTALL)
+_CODE_SPAN_OR_PIPE_RE = re.compile(r"(`+).+?\1|(?<!\\)\|")
 _PARAGRAPH_BREAK_RE = re.compile(r"\n\s*\n")
 
 
@@ -400,17 +400,15 @@ def _escape_table_cell(text: str) -> str:
     """Make text safe for one cell of a Markdown table row.
 
     A pipe outside a code span would end the cell, and a newline would end the row.
+    Pipes that are already escaped stay as they are.
     """
-    text = _PARAGRAPH_BREAK_RE.sub("<br><br>", text.strip())
-    text = " ".join(line.strip() for line in text.split("\n"))
-    parts = []
-    last = 0
-    for match in _CODE_SPAN_RE.finditer(text):
-        parts.append(text[last : match.start()].replace("|", "\\|"))
-        parts.append(match.group(0))
-        last = match.end()
-    parts.append(text[last:].replace("|", "\\|"))
-    return "".join(parts)
+    text = "<br><br>".join(
+        " ".join(paragraph.split())
+        for paragraph in _PARAGRAPH_BREAK_RE.split(text.strip())
+    )
+    return _CODE_SPAN_OR_PIPE_RE.sub(
+        lambda match: match.group(0) if match.group(1) else "\\|", text
+    )
 
 
 def tree_to_markdown(command_node: CommandNode) -> str:
