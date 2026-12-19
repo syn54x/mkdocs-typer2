@@ -131,6 +131,54 @@ def test_empty_tables():
     assert "*No options available*" in markdown
 
 
+def test_table_cells_escape_pipes_and_newlines():
+    cmd = CommandNode(
+        name="mycli",
+        description="A test CLI",
+        arguments=[
+            Argument(
+                name="path",
+                description="Input file.\n\nSecond paragraph.",
+                required=True,
+            )
+        ],
+        options=[
+            Option(
+                name="--fmt", description="Output format: json|yaml", default="json"
+            ),
+            Option(name="--sep", description="Column separator", default="|"),
+            Option(name="--expr", description="An expression like `a|b`"),
+        ],
+        commands=[CommandEntry(name="sub", description="Pipe | in help")],
+    )
+
+    markdown = tree_to_markdown(cmd)
+
+    assert "| `path` | Input file.<br><br>Second paragraph. | Yes |" in markdown
+    assert "| `--fmt` | Output format: json\\|yaml | No | `json` |" in markdown
+    # A pipe inside a code span does not split the cell
+    assert "| `--sep` | Column separator | No | `|` |" in markdown
+    assert "| `--expr` | An expression like `a|b` | No | - |" in markdown
+    assert "| `sub` | Pipe \\| in help |" in markdown
+
+
+def test_table_cells_keep_escaped_pipes_and_crlf_paragraphs():
+    cmd = CommandNode(
+        name="mycli",
+        description="A test CLI",
+        options=[
+            Option(name="--fmt", description="Output format: json\\|yaml"),
+            Option(name="--out", description="First.\r\n\r\nSecond\r\nline."),
+        ],
+    )
+
+    markdown = tree_to_markdown(cmd)
+
+    # An already escaped pipe must not be escaped again, that would end the cell
+    assert "| `--fmt` | Output format: json\\|yaml | No | - |" in markdown
+    assert "| `--out` | First.<br><br>Second line. | No | - |" in markdown
+
+
 def test_option_with_default():
     markdown = """
 # mycli
